@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { NotificationMaker } from "@/components/notification-maker";
 
-const TITLE = "Prank Ping: fake notifications for your friends";
+const TITLE = "Funny Push: fake notifications for your friends";
 const DESCRIPTION =
   "Make a funny fake phone notification with a logo, name, date, time and message, then copy the picture into your chat.";
 

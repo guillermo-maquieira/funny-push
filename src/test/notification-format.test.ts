@@ -20,7 +20,16 @@ describe("notification text", () => {
 
   it("includes the requested companies and a logo for every example", () => {
     const used = EXAMPLES.map((example) => example.brandId);
-    expect(used).toEqual(expect.arrayContaining(["netflix", "uber", "cabify", "vodafone"]));
+    expect(used).toEqual(
+      expect.arrayContaining([
+        "netflix",
+        "uber",
+        "cabify",
+        "vodafone",
+        "trenes-argentinos",
+        "banco-galicia",
+      ]),
+    );
     for (const id of used) expect(BRANDS.some((brand) => brand.id === id)).toBe(true);
   });
 });

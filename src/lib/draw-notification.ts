@@ -1,11 +1,8 @@
 import type { BrandLogo } from "./brands";
 import { shortDateTime, wrapText, type Language } from "./notification-format";
 
-export type LogoSource =
-  { kind: "brand"; brand: BrandLogo } | { kind: "image"; image: HTMLImageElement };
-
 export interface NotificationSpec {
-  logo: LogoSource;
+  logo: BrandLogo;
   name: string;
   title: string;
   message: string;
@@ -29,38 +26,21 @@ function setFont(ctx: Ctx, weight: number, size: number) {
   ctx.font = `${weight} ${size}px ${FONT}`;
 }
 
-function drawLogo(ctx: Ctx, logo: LogoSource, x: number, y: number) {
+function drawLogo(ctx: Ctx, brand: BrandLogo, x: number, y: number) {
   const size = LOGO_SIZE;
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(x, y, size, size, 9.5);
   ctx.clip();
-  if (logo.kind === "image") {
-    const { naturalWidth: w, naturalHeight: h } = logo.image;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(x, y, size, size);
-    // SVG files without a size report 0, so draw those as a square.
-    const ratio = w > 0 && h > 0 ? w / h : 1;
-    const drawWidth = ratio >= 1 ? size : size * ratio;
-    const drawHeight = ratio >= 1 ? size / ratio : size;
-    ctx.drawImage(
-      logo.image,
-      x + (size - drawWidth) / 2,
-      y + (size - drawHeight) / 2,
-      drawWidth,
-      drawHeight,
-    );
-  } else {
-    const { background, scale, viewBox, paths } = logo.brand;
-    ctx.fillStyle = background;
-    ctx.fillRect(x, y, size, size);
-    const inset = (size * (1 - scale)) / 2;
-    ctx.translate(x + inset, y + inset);
-    ctx.scale((size * scale) / viewBox, (size * scale) / viewBox);
-    for (const path of paths) {
-      ctx.fillStyle = path.fill;
-      ctx.fill(new Path2D(path.d));
-    }
+  const { background, scale, viewBox, paths } = brand;
+  ctx.fillStyle = background;
+  ctx.fillRect(x, y, size, size);
+  const inset = (size * (1 - scale)) / 2;
+  ctx.translate(x + inset, y + inset);
+  ctx.scale((size * scale) / viewBox, (size * scale) / viewBox);
+  for (const path of paths) {
+    ctx.fillStyle = path.fill;
+    ctx.fill(new Path2D(path.d));
   }
   ctx.restore();
 }

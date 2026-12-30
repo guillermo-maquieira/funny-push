@@ -149,4 +149,34 @@ export const BRANDS: BrandLogo[] = [
       },
     ],
   },
+  {
+    id: "trenes-argentinos",
+    name: "Trenes Argentinos",
+    background: "#009FE3",
+    scale: 0.78,
+    viewBox: 24,
+    paths: [
+      {
+        d: "M5 5.6h14v3.2h-4.6V18.4h-4.8V8.8H5z",
+        fill: "#FFFFFF",
+      },
+      {
+        d: "M5 20.2h14v1.8H5z",
+        fill: "#FFFFFF",
+      },
+    ],
+  },
+  {
+    id: "banco-galicia",
+    name: "Banco Galicia",
+    background: "#F26522",
+    scale: 0.82,
+    viewBox: 24,
+    paths: [
+      {
+        d: "M10.2 7.2L12 3L13.8 7.2L13.8 10.2L16.8 10.2L21 12L16.8 13.8L13.8 13.8L13.8 17L12 21.2L10.2 17L10.2 13.8L7.2 13.8L3 12L7.2 10.2L10.2 10.2Z",
+        fill: "#FFFFFF",
+      },
+    ],
+  },
 ];

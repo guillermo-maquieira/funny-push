@@ -140,4 +140,32 @@ export const EXAMPLES: Example[] = [
       es: { title: "¡Es un match!", message: "Es tu primo. Otra vez." },
     },
   },
+  {
+    brandId: "trenes-argentinos",
+    time: "07:52",
+    text: {
+      en: {
+        title: "Your train is 45 minutes late",
+        message: "Reason: a barbecue on the tracks. Thank you for your patience.",
+      },
+      es: {
+        title: "Tu tren se retrasa 45 minutos",
+        message: "Motivo: un asado en las vías. Gracias por tu paciencia.",
+      },
+    },
+  },
+  {
+    brandId: "banco-galicia",
+    time: "12:03",
+    text: {
+      en: {
+        title: "Activity on your account",
+        message: "Withdrawal of $1,000,000 at a kiosk. If it wasn't you, it was your friend.",
+      },
+      es: {
+        title: "Movimiento en tu cuenta",
+        message: "Retiro de $1.000.000 en un kiosco. Si no fuiste vos, fue tu amigo.",
+      },
+    },
+  },
 ];

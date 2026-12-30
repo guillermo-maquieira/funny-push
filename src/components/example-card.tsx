@@ -21,7 +21,7 @@ export function ExampleCard({ example, date, language, onUse }: ExampleCardProps
     () =>
       brand && date
         ? {
-            logo: { kind: "brand", brand },
+            logo: brand,
             name: brand.name,
             title,
             message,

@@ -1,5 +1,5 @@
-import { Copy, Download, ImagePlus } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Copy, Download } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { BrandIcon } from "@/components/brand-icon";
@@ -49,9 +49,6 @@ export function NotificationMaker() {
   const [language, setLanguage] = useState<Language>("en");
   const [form, setForm] = useState<FormState>(INITIAL);
   const [today, setToday] = useState("");
-  const [ownLogo, setOwnLogo] = useState<HTMLImageElement | null>(null);
-  const [usingOwnLogo, setUsingOwnLogo] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
   const copy = COPY[language];
 
   const update = (patch: Partial<FormState>) => setForm((current) => ({ ...current, ...patch }));
@@ -82,34 +79,14 @@ export function NotificationMaker() {
   const spec = useMemo<NotificationSpec | null>(() => {
     const { brandId, ...rest } = form;
     if (!rest.date || !rest.time) return null;
-    if (usingOwnLogo && ownLogo) {
-      return { ...rest, language, logo: { kind: "image", image: ownLogo } };
-    }
     const brand = BRANDS.find((item) => item.id === brandId);
-    return brand ? { ...rest, language, logo: { kind: "brand", brand } } : null;
-  }, [form, language, ownLogo, usingOwnLogo]);
+    return brand ? { ...rest, language, logo: brand } : null;
+  }, [form, language]);
   const { image, failed, ready } = useNotificationImage(spec);
-
-  const uploadLogo = async (file: File | undefined) => {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    const picture = new Image();
-    picture.src = url;
-    try {
-      await picture.decode();
-    } catch {
-      URL.revokeObjectURL(url);
-      toast.error(copy.badLogo);
-      return;
-    }
-    setOwnLogo(picture);
-    setUsingOwnLogo(true);
-  };
 
   const applyExample = (example: Example) => {
     const brand = BRANDS.find((item) => item.id === example.brandId);
     if (!brand) return;
-    setUsingOwnLogo(false);
     update({
       brandId: brand.id,
       name: brand.name,
@@ -130,7 +107,7 @@ export function NotificationMaker() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
       <header className="flex items-center justify-between">
-        <span className="font-semibold">Prank Ping</span>
+        <span className="font-semibold">Funny Push</span>
         <ToggleGroup
           type="single"
           size="sm"
@@ -184,16 +161,13 @@ export function NotificationMaker() {
             <legend className="mb-3 text-sm font-medium">{copy.logo}</legend>
             <div className="grid grid-cols-4 gap-y-4 sm:grid-cols-6">
               {BRANDS.map((brand) => {
-                const selected = !usingOwnLogo && form.brandId === brand.id;
+                const selected = form.brandId === brand.id;
                 return (
                   <button
                     key={brand.id}
                     type="button"
                     aria-pressed={selected}
-                    onClick={() => {
-                      setUsingOwnLogo(false);
-                      update({ brandId: brand.id, name: brand.name });
-                    }}
+                    onClick={() => update({ brandId: brand.id, name: brand.name })}
                     className="group flex min-w-0 cursor-pointer flex-col items-center gap-2 text-xs outline-hidden"
                   >
                     <span
@@ -208,37 +182,6 @@ export function NotificationMaker() {
                   </button>
                 );
               })}
-              <button
-                type="button"
-                aria-pressed={usingOwnLogo}
-                onClick={() => fileInput.current?.click()}
-                className="group flex min-w-0 cursor-pointer flex-col items-center gap-2 text-xs outline-hidden"
-              >
-                <span
-                  className={cn(
-                    "grid size-12 place-items-center overflow-hidden rounded-xl bg-muted ring-offset-2 ring-offset-background group-focus-visible:ring-2 group-focus-visible:ring-ring",
-                    usingOwnLogo && "ring-2 ring-foreground",
-                  )}
-                >
-                  {ownLogo ? (
-                    <img src={ownLogo.src} alt="" className="size-full object-contain" />
-                  ) : (
-                    <ImagePlus className="size-5" />
-                  )}
-                </span>
-                {copy.ownLogo}
-              </button>
-              <input
-                ref={fileInput}
-                type="file"
-                accept="image/*"
-                aria-label={copy.uploadLogo}
-                className="hidden"
-                onChange={(event) => {
-                  void uploadLogo(event.target.files?.[0]);
-                  event.target.value = "";
-                }}
-              />
             </div>
           </fieldset>
 

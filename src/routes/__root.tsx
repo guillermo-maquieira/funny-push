@@ -83,13 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Prank Ping" },
+      { title: "Funny Push" },
       {
         name: "description",
         content: "Make funny fake phone notifications to prank your friends.",
       },
-      { name: "author", content: "Prank Ping" },
-      { property: "og:title", content: "Prank Ping" },
+      { name: "author", content: "Funny Push" },
+      { property: "og:title", content: "Funny Push" },
       {
         property: "og:description",
         content: "Make funny fake phone notifications to prank your friends.",
