@@ -6,3 +6,5 @@
 - [x] Use the official Banco Galicia cross and orange
 - [x] Make every notification image the same size
 - [x] Replace the "Steal one of these" heading
+- [x] Make notification cards compact without changing their shared size
+- [x] Remove the white background from copied and saved PNGs

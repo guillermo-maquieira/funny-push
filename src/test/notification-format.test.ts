@@ -21,9 +21,9 @@ describe("notification text", () => {
 
   it("draws every notification on a card of the same size", () => {
     const measure = (value: string) => value.length;
-    expect(CARD_HEIGHT).toBe(146);
-    expect(buildRows("Hi", "One line.", measure).length).toBeLessThanOrEqual(5);
-    expect(buildRows("a ".repeat(200), "b ".repeat(400), measure).length).toBe(5);
+    expect(CARD_HEIGHT).toBe(106);
+    expect(buildRows("Hi", "One line.", measure).length).toBeLessThanOrEqual(3);
+    expect(buildRows("a ".repeat(200), "b ".repeat(400), measure).length).toBe(3);
   });
 
   it("includes the requested companies and a logo for every example", () => {

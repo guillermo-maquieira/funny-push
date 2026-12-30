@@ -45,8 +45,8 @@ function drawLogo(ctx: Ctx, brand: BrandLogo, x: number, y: number) {
   ctx.restore();
 }
 
-export const TITLE_LINES = 2;
-export const MESSAGE_LINES = 3;
+export const TITLE_LINES = 1;
+export const MESSAGE_LINES = 2;
 
 /** Every notification is drawn on a card of this size, so they all match. */
 export const CARD_HEIGHT = PADDING * 2 + LINE * (1 + TITLE_LINES + MESSAGE_LINES);
@@ -89,9 +89,7 @@ export async function renderNotification(spec: NotificationSpec, scale = 3): Pro
   canvas.width = WIDTH * scale;
   canvas.height = height * scale;
   ctx.scale(scale, scale);
-  // White corners, because some chats turn transparent ones black.
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, WIDTH, height);
+  // No background fill: the PNG stays transparent outside the rounded card.
   ctx.fillStyle = "#f0f0f2";
   ctx.beginPath();
   ctx.roundRect(0, 0, WIDTH, height, 24);
