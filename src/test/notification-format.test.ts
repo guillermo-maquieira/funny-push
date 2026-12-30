@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { BRANDS } from "@/lib/brands";
+import { CARD_HEIGHT, buildRows } from "@/lib/draw-notification";
 import { EXAMPLES } from "@/lib/examples";
 import { shortDateTime, wrapText } from "@/lib/notification-format";
 
@@ -16,6 +17,13 @@ describe("notification text", () => {
     expect(wrapText("bring a carrot", 8, 3, width)).toEqual(["bring a", "carrot"]);
     expect(wrapText("one two three four", 5, 2, width)).toEqual(["one", "two…"]);
     expect(wrapText("aaaaaaaa", 4, 3, width)).toEqual(["aaaa", "aaaa"]);
+  });
+
+  it("draws every notification on a card of the same size", () => {
+    const measure = (value: string) => value.length;
+    expect(CARD_HEIGHT).toBe(146);
+    expect(buildRows("Hi", "One line.", measure).length).toBeLessThanOrEqual(5);
+    expect(buildRows("a ".repeat(200), "b ".repeat(400), measure).length).toBe(5);
   });
 
   it("includes the requested companies and a logo for every example", () => {

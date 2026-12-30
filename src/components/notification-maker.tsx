@@ -133,7 +133,7 @@ export function NotificationMaker() {
               className="block w-full"
             />
           ) : (
-            <div className="aspect-[370/106]" />
+            <div className="aspect-[370/146]" />
           )}
           {(failed || (today && !spec)) && (
             <p role="alert" className="mt-3 text-center text-sm">

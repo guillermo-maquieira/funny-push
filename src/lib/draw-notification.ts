@@ -45,6 +45,30 @@ function drawLogo(ctx: Ctx, brand: BrandLogo, x: number, y: number) {
   ctx.restore();
 }
 
+export const TITLE_LINES = 2;
+export const MESSAGE_LINES = 3;
+
+/** Every notification is drawn on a card of this size, so they all match. */
+export const CARD_HEIGHT = PADDING * 2 + LINE * (1 + TITLE_LINES + MESSAGE_LINES);
+
+/** Wraps the headline and the message into the lines the card can hold. */
+export function buildRows(
+  title: string,
+  message: string,
+  measure: (value: string, weight: number) => number,
+) {
+  const rows: { text: string; weight: number }[] = [];
+  const add = (value: string, weight: number, maxLines: number) => {
+    if (!value.trim()) return;
+    for (const text of wrapText(value, TEXT_WIDTH, maxLines, (value) => measure(value, weight))) {
+      rows.push({ text, weight });
+    }
+  };
+  add(title, 600, TITLE_LINES);
+  add(message, 400, MESSAGE_LINES);
+  return rows;
+}
+
 export async function renderNotification(spec: NotificationSpec, scale = 3): Promise<Blob> {
   // A blocked web font must not stop the image: the canvas then uses the system font.
   await Promise.allSettled(
@@ -55,15 +79,11 @@ export async function renderNotification(spec: NotificationSpec, scale = 3): Pro
   if (!ctx) throw new Error("This browser can't draw images");
   const measure = (value: string) => ctx.measureText(value).width;
 
-  const rows: { text: string; weight: number }[] = [];
-  const addRows = (value: string, weight: number, maxLines: number) => {
-    if (!value.trim()) return;
+  const rows = buildRows(spec.title, spec.message, (value, weight) => {
     setFont(ctx, weight, 15);
-    for (const text of wrapText(value, TEXT_WIDTH, maxLines, measure)) rows.push({ text, weight });
-  };
-  addRows(spec.title, 600, 2);
-  addRows(spec.message, 400, 5);
-  const height = Math.max(66, PADDING * 2 + LINE * (rows.length + 1));
+    return ctx.measureText(value).width;
+  });
+  const height = CARD_HEIGHT;
 
   // Resizing clears the canvas and its font, so this follows the measuring.
   canvas.width = WIDTH * scale;

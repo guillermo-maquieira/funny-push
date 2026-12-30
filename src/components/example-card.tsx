@@ -45,7 +45,7 @@ export function ExampleCard({ example, date, language, onUse }: ExampleCardProps
       {image ? (
         <img src={image.url} alt="" className="block w-full" />
       ) : (
-        <span className="block aspect-[370/106]" />
+        <span className="block aspect-[370/146]" />
       )}
     </button>
   );
