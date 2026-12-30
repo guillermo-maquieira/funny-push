@@ -18,8 +18,8 @@ const LINE = 20;
 const PADDING = 13;
 const LOGO_SIZE = 40;
 const INK = "#101014";
-/** The card itself: pure white, as the user asked. */
-export const CARD_FILL = "#ffffff";
+/** The card itself: the light grey the user went back to. */
+export const CARD_FILL = "#f0f0f2";
 const FONT = '-apple-system, "SF Pro Text", Inter, "Noto Color Emoji", sans-serif';
 
 type Ctx = CanvasRenderingContext2D;
@@ -119,6 +119,7 @@ export async function renderNotification(spec: NotificationSpec, scale = 3): Pro
     ctx.fillText(row.text, TEXT_X, headerY + LINE * (index + 1));
   });
 
+  // Chrome refuses WebP on the clipboard, so the copied picture stays a PNG.
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("The image could not be created"))),

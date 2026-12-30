@@ -10,3 +10,4 @@
 - [x] Remove the white background from copied and saved PNGs
 - [x] Make the Tinder example fill both message lines
 - [x] Set the copied image background to the look the user picks: pure white card
+- [x] Put the card back to grey and keep the copied image as PNG (Chrome refuses WebP on the clipboard)

@@ -8,7 +8,7 @@ export interface NotificationImage {
   spec: NotificationSpec;
 }
 
-/** Keeps a finished PNG ready, so a click can copy it at once. Pass a memoized spec. */
+/** Keeps a finished image ready, so a click can copy it at once. Pass a memoized spec. */
 export function useNotificationImage(spec: NotificationSpec | null, scale = 3) {
   const [image, setImage] = useState<NotificationImage | null>(null);
   const [failed, setFailed] = useState(false);

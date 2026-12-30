@@ -22,7 +22,7 @@ describe("notification text", () => {
   it("draws every notification on a card of the same size", () => {
     const measure = (value: string) => value.length;
     expect(CARD_HEIGHT).toBe(106);
-    expect(CARD_FILL).toBe("#ffffff");
+    expect(CARD_FILL).toBe("#f0f0f2");
     expect(buildRows("Hi", "One line.", measure).length).toBeLessThanOrEqual(3);
     expect(buildRows("a ".repeat(200), "b ".repeat(400), measure).length).toBe(3);
   });
