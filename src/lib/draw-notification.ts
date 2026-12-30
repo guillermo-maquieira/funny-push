@@ -18,6 +18,8 @@ const LINE = 20;
 const PADDING = 13;
 const LOGO_SIZE = 40;
 const INK = "#101014";
+/** The card itself: pure white, as the user asked. */
+export const CARD_FILL = "#ffffff";
 const FONT = '-apple-system, "SF Pro Text", Inter, "Noto Color Emoji", sans-serif';
 
 type Ctx = CanvasRenderingContext2D;
@@ -94,7 +96,7 @@ export async function renderNotification(spec: NotificationSpec, scale = 3): Pro
   ctx.beginPath();
   ctx.roundRect(0, 0, WIDTH, height, 24);
   ctx.clip();
-  ctx.fillStyle = "#f0f0f2";
+  ctx.fillStyle = CARD_FILL;
   ctx.fillRect(0, 0, WIDTH, height);
   drawLogo(ctx, spec.logo, PADDING, (height - LOGO_SIZE) / 2);
 
