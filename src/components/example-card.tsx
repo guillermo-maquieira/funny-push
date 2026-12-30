@@ -2,52 +2,50 @@ import { useMemo } from "react";
 
 import { useNotificationImage } from "@/hooks/use-notification-image";
 import { BRANDS } from "@/lib/brands";
-import type { NotificationSpec, WallpaperId } from "@/lib/draw-notification";
+import { COPY } from "@/lib/copy";
+import type { NotificationSpec } from "@/lib/draw-notification";
 import type { Example } from "@/lib/examples";
+import type { Language } from "@/lib/notification-format";
 
 interface ExampleCardProps {
   example: Example;
   date: string;
-  wallpaper: WallpaperId;
+  language: Language;
   onUse: (example: Example) => void;
 }
 
-export function ExampleCard({ example, date, wallpaper, onUse }: ExampleCardProps) {
+export function ExampleCard({ example, date, language, onUse }: ExampleCardProps) {
   const brand = BRANDS.find((item) => item.id === example.brandId);
+  const { title, message } = example.text[language];
   const spec = useMemo<NotificationSpec | null>(
     () =>
       brand && date
         ? {
             logo: { kind: "brand", brand },
             name: brand.name,
-            title: example.title,
-            message: example.message,
+            title,
+            message,
             date,
             time: example.time,
-            phone: "iphone",
-            layout: "banner",
-            theme: "light",
-            language: "en",
-            wallpaper,
-            jokeTag: false,
+            language,
           }
         : null,
-    [brand, date, example, wallpaper],
+    [brand, date, example.time, language, message, title],
   );
-  const { image } = useNotificationImage(spec, 2);
+  const { image } = useNotificationImage(spec);
   if (!brand) return null;
 
   return (
     <button
       type="button"
       onClick={() => onUse(example)}
-      aria-label={`Use the ${brand.name} example: ${example.title}. ${example.message}`}
-      className="block w-full cursor-pointer overflow-hidden rounded-2xl bg-foreground/10 text-left transition-transform duration-200 hover:-rotate-1 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-foreground motion-reduce:hover:rotate-0"
+      aria-label={`${COPY[language].useExample}: ${brand.name}. ${title}. ${message}`}
+      className="block w-full cursor-pointer rounded-3xl transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
     >
       {image ? (
         <img src={image.url} alt="" className="block w-full" />
       ) : (
-        <span className="block aspect-[390/118]" />
+        <span className="block aspect-[370/106]" />
       )}
     </button>
   );

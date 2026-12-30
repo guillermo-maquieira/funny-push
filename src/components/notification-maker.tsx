@@ -7,114 +7,60 @@ import { ExampleCard } from "@/components/example-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useNotificationImage } from "@/hooks/use-notification-image";
 import { BRANDS } from "@/lib/brands";
+import { COPY } from "@/lib/copy";
 import { copyImage, saveImage } from "@/lib/deliver-image";
-import {
-  WALLPAPERS,
-  type Layout,
-  type NotificationSpec,
-  type Phone,
-  type Theme,
-  type WallpaperId,
-} from "@/lib/draw-notification";
+import type { NotificationSpec } from "@/lib/draw-notification";
 import { EXAMPLES, type Example } from "@/lib/examples";
 import type { Language } from "@/lib/notification-format";
 import { cn } from "@/lib/utils";
 
-const WALLPAPER_IDS = Object.keys(WALLPAPERS) as WallpaperId[];
-
-interface FormState {
-  brandId: string;
-  name: string;
-  title: string;
-  message: string;
-  date: string;
-  time: string;
-  phone: Phone;
-  layout: Layout;
-  theme: Theme;
-  language: Language;
-  wallpaper: WallpaperId;
-  jokeTag: boolean;
-}
-
-const INITIAL: FormState = {
+const INITIAL = {
   brandId: "uber",
   name: "Uber",
   title: "Your driver has arrived",
   message: "Manolo is outside on a donkey. Please bring a carrot.",
   date: "",
   time: "",
-  phone: "iphone",
-  layout: "lock",
-  theme: "light",
-  language: "en",
-  wallpaper: "dusk",
-  jokeTag: false,
 };
+type FormState = typeof INITIAL;
 
-function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <p className="text-sm font-semibold">{label}</p>
-      <ToggleGroup
-        type="single"
-        value={value}
-        aria-label={label}
-        onValueChange={(next) => {
-          const match = options.find((option) => option.value === next);
-          if (match) onChange(match.value);
-        }}
-        className="grid w-full auto-cols-fr grid-flow-col gap-1 rounded-lg bg-muted p-1"
-      >
-        {options.map((option) => (
-          <ToggleGroupItem
-            key={option.value}
-            value={option.value}
-            className="h-9 cursor-pointer rounded-md px-2 text-foreground hover:bg-card/60 hover:text-foreground data-[state=on]:bg-foreground data-[state=on]:text-card"
-          >
-            {option.label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-    </div>
+/** Translates the text only while it is still an untouched example. */
+function translateExample(form: FormState, from: Language, to: Language): FormState {
+  const example = EXAMPLES.find(
+    ({ text }) => text[from].title === form.title && text[from].message === form.message,
   );
+  return example ? { ...form, ...example.text[to] } : form;
 }
 
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="min-w-0 space-y-1.5">
-      <Label htmlFor={id} className="font-semibold">
-        {label}
-      </Label>
+      <Label htmlFor={id}>{label}</Label>
       {children}
     </div>
   );
 }
 
 export function NotificationMaker() {
+  const [language, setLanguage] = useState<Language>("en");
   const [form, setForm] = useState<FormState>(INITIAL);
   const [today, setToday] = useState("");
   const [ownLogo, setOwnLogo] = useState<HTMLImageElement | null>(null);
   const [usingOwnLogo, setUsingOwnLogo] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  const makerTop = useRef<HTMLDivElement>(null);
+  const copy = COPY[language];
 
   const update = (patch: Partial<FormState>) => setForm((current) => ({ ...current, ...patch }));
+
+  const changeLanguage = (next: string) => {
+    if ((next !== "en" && next !== "es") || next === language) return;
+    setLanguage(next);
+    setForm((current) => translateExample(current, language, next));
+  };
 
   useEffect(() => {
     // The visitor's own clock, read after load because the server's may differ.
@@ -129,19 +75,20 @@ export function NotificationMaker() {
     }));
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const spec = useMemo<NotificationSpec | null>(() => {
     const { brandId, ...rest } = form;
     if (!rest.date || !rest.time) return null;
-    if (usingOwnLogo && ownLogo) return { ...rest, logo: { kind: "image", image: ownLogo } };
+    if (usingOwnLogo && ownLogo) {
+      return { ...rest, language, logo: { kind: "image", image: ownLogo } };
+    }
     const brand = BRANDS.find((item) => item.id === brandId);
-    return brand ? { ...rest, logo: { kind: "brand", brand } } : null;
-  }, [form, ownLogo, usingOwnLogo]);
+    return brand ? { ...rest, language, logo: { kind: "brand", brand } } : null;
+  }, [form, language, ownLogo, usingOwnLogo]);
   const { image, failed, ready } = useNotificationImage(spec);
-
-  const chooseBrand = (brandId: string, name: string) => {
-    setUsingOwnLogo(false);
-    update({ brandId, name });
-  };
 
   const uploadLogo = async (file: File | undefined) => {
     if (!file) return;
@@ -152,7 +99,7 @@ export function NotificationMaker() {
       await picture.decode();
     } catch {
       URL.revokeObjectURL(url);
-      toast.error("That file isn't a picture this browser can open. Try a PNG or JPG.");
+      toast.error(copy.badLogo);
       return;
     }
     setOwnLogo(picture);
@@ -166,89 +113,76 @@ export function NotificationMaker() {
     update({
       brandId: brand.id,
       name: brand.name,
-      title: example.title,
-      message: example.message,
+      ...example.text[language],
       time: example.time,
       date: form.date || today,
     });
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    makerTop.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
+    window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
   };
 
   const handleCopy = async () => {
     if (!image) return;
-    if (await copyImage(image.blob)) toast.success("Copied. Now paste it in the chat.");
-    else toast.error("Your browser blocked copying here. Use Save instead.");
-  };
-
-  const handleSave = () => {
-    if (image) void saveImage(image.blob, "prank-notification.png");
+    if (await copyImage(image.blob)) toast.success(copy.copied);
+    else toast.error(copy.copyBlocked);
   };
 
   return (
-    <>
-      <div
-        ref={makerTop}
-        className="grid scroll-mt-4 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10"
-      >
-        <section
-          aria-label="Your fake notification"
-          className="flex flex-col items-center gap-4 lg:sticky lg:top-6 lg:order-2"
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+      <header className="flex items-center justify-between">
+        <span className="font-semibold">Prank Ping</span>
+        <ToggleGroup
+          type="single"
+          size="sm"
+          value={language}
+          aria-label={copy.language}
+          onValueChange={changeLanguage}
         >
-          <div className="flex w-full items-center justify-center lg:min-h-[668px]">
-            {image ? (
-              <img
-                src={image.url}
-                alt={`${form.name}: ${form.title}. ${form.message}`}
-                className={cn(
-                  "block shadow-2xl shadow-foreground/35",
-                  form.layout === "lock"
-                    ? "h-[56svh] max-h-[668px] w-auto rounded-[2rem] ring-6 ring-foreground lg:h-[668px]"
-                    : "w-full max-w-sm rounded-2xl",
-                )}
-              />
-            ) : (
-              <div className="aspect-[390/844] h-[56svh] max-h-[668px] rounded-[2rem] bg-foreground/15 lg:h-[668px]" />
-            )}
-          </div>
-          {failed && (
-            <p role="alert" className="text-center text-sm font-semibold">
-              The picture couldn't be made. Reload the page and try again.
+          <ToggleGroupItem value="en">English</ToggleGroupItem>
+          <ToggleGroupItem value="es">Español</ToggleGroupItem>
+        </ToggleGroup>
+      </header>
+
+      <main className="mt-8">
+        <h1 className="text-center text-2xl font-semibold text-balance sm:text-3xl">
+          {copy.heading}
+        </h1>
+
+        <section aria-label={copy.preview} className="mx-auto mt-6 max-w-md">
+          {image ? (
+            <img
+              src={image.url}
+              alt={`${form.name}: ${form.title}. ${form.message}`}
+              className="block w-full"
+            />
+          ) : (
+            <div className="aspect-[370/106]" />
+          )}
+          {(failed || (today && !spec)) && (
+            <p role="alert" className="mt-3 text-center text-sm">
+              {failed ? copy.imageFailed : copy.missingDate}
             </p>
           )}
-          {(!form.date || !form.time) && today && (
-            <p role="alert" className="text-center text-sm font-semibold">
-              Pick a date and a time to update the picture.
-            </p>
-          )}
-          <div className="flex w-full gap-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:bg-background max-lg:p-3">
-            <Button
-              size="lg"
-              className="h-12 flex-1 text-base font-bold"
-              disabled={!ready}
-              onClick={handleCopy}
-            >
-              <Copy /> Copy image
+          <div className="mt-4 flex gap-2">
+            <Button size="lg" className="h-11 flex-1" disabled={!ready} onClick={handleCopy}>
+              <Copy /> {copy.copy}
             </Button>
             <Button
               size="lg"
-              variant="secondary"
-              className="h-12 px-5 text-base font-bold"
+              variant="outline"
+              className="h-11 px-5"
               disabled={!ready}
-              onClick={handleSave}
+              onClick={() => image && void saveImage(image.blob, "prank-notification.png")}
             >
-              <Download /> Save
+              <Download /> {copy.save}
             </Button>
           </div>
         </section>
 
-        <section
-          aria-label="Edit the notification"
-          className="space-y-7 rounded-3xl bg-card p-5 text-card-foreground sm:p-8 lg:order-1"
-        >
+        <section aria-label={copy.editor} className="mt-10 space-y-6">
           <fieldset>
-            <legend className="mb-3 text-sm font-semibold">Whose logo?</legend>
-            <div className="grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6">
+            <legend className="mb-3 text-sm font-medium">{copy.logo}</legend>
+            <div className="grid grid-cols-4 gap-y-4 sm:grid-cols-6">
               {BRANDS.map((brand) => {
                 const selected = !usingOwnLogo && form.brandId === brand.id;
                 return (
@@ -256,13 +190,16 @@ export function NotificationMaker() {
                     key={brand.id}
                     type="button"
                     aria-pressed={selected}
-                    onClick={() => chooseBrand(brand.id, brand.name)}
-                    className="group flex min-w-0 cursor-pointer flex-col items-center gap-1.5 text-xs font-medium outline-hidden"
+                    onClick={() => {
+                      setUsingOwnLogo(false);
+                      update({ brandId: brand.id, name: brand.name });
+                    }}
+                    className="group flex min-w-0 cursor-pointer flex-col items-center gap-2 text-xs outline-hidden"
                   >
                     <span
                       className={cn(
-                        "block size-14 overflow-hidden rounded-[14px] ring-1 ring-border ring-offset-2 ring-offset-card transition-shadow group-focus-visible:ring-3 group-focus-visible:ring-ring",
-                        selected && "ring-3 ring-foreground",
+                        "block size-12 overflow-hidden rounded-xl ring-1 ring-border ring-offset-2 ring-offset-background group-focus-visible:ring-2 group-focus-visible:ring-ring",
+                        selected && "ring-2 ring-foreground",
                       )}
                     >
                       <BrandIcon brand={brand} />
@@ -275,27 +212,27 @@ export function NotificationMaker() {
                 type="button"
                 aria-pressed={usingOwnLogo}
                 onClick={() => fileInput.current?.click()}
-                className="group flex min-w-0 cursor-pointer flex-col items-center gap-1.5 text-xs font-medium outline-hidden"
+                className="group flex min-w-0 cursor-pointer flex-col items-center gap-2 text-xs outline-hidden"
               >
                 <span
                   className={cn(
-                    "grid size-14 place-items-center overflow-hidden rounded-[14px] bg-accent ring-offset-2 ring-offset-card group-focus-visible:ring-3 group-focus-visible:ring-ring",
-                    usingOwnLogo && "ring-3 ring-foreground",
+                    "grid size-12 place-items-center overflow-hidden rounded-xl bg-muted ring-offset-2 ring-offset-background group-focus-visible:ring-2 group-focus-visible:ring-ring",
+                    usingOwnLogo && "ring-2 ring-foreground",
                   )}
                 >
                   {ownLogo ? (
-                    <img src={ownLogo.src} alt="" className="size-full bg-white object-contain" />
+                    <img src={ownLogo.src} alt="" className="size-full object-contain" />
                   ) : (
-                    <ImagePlus className="size-6" />
+                    <ImagePlus className="size-5" />
                   )}
                 </span>
-                Your own
+                {copy.ownLogo}
               </button>
               <input
                 ref={fileInput}
                 type="file"
                 accept="image/*"
-                aria-label="Upload a logo"
+                aria-label={copy.uploadLogo}
                 className="hidden"
                 onChange={(event) => {
                   void uploadLogo(event.target.files?.[0]);
@@ -306,7 +243,7 @@ export function NotificationMaker() {
           </fieldset>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="name" label="Company name">
+            <Field id="name" label={copy.name}>
               <Input
                 id="name"
                 value={form.name}
@@ -314,7 +251,7 @@ export function NotificationMaker() {
                 onChange={(event) => update({ name: event.target.value })}
               />
             </Field>
-            <Field id="title" label="Headline">
+            <Field id="title" label={copy.title}>
               <Input
                 id="title"
                 value={form.title}
@@ -323,17 +260,17 @@ export function NotificationMaker() {
               />
             </Field>
             <div className="sm:col-span-2">
-              <Field id="message" label="Message">
+              <Field id="message" label={copy.message}>
                 <Textarea
                   id="message"
-                  rows={3}
+                  rows={2}
                   value={form.message}
                   maxLength={220}
                   onChange={(event) => update({ message: event.target.value })}
                 />
               </Field>
             </div>
-            <Field id="date" label="Date">
+            <Field id="date" label={copy.date}>
               <Input
                 id="date"
                 type="date"
@@ -341,7 +278,7 @@ export function NotificationMaker() {
                 onChange={(event) => update({ date: event.target.value })}
               />
             </Field>
-            <Field id="time" label="Time">
+            <Field id="time" label={copy.time}>
               <Input
                 id="time"
                 type="time"
@@ -350,102 +287,27 @@ export function NotificationMaker() {
               />
             </Field>
           </div>
+        </section>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Segmented
-              label="Picture"
-              value={form.layout}
-              options={[
-                { value: "lock", label: "Lock screen" },
-                { value: "banner", label: "Notification only" },
-              ]}
-              onChange={(layout) => update({ layout })}
-            />
-            <Segmented
-              label="Phone"
-              value={form.phone}
-              options={[
-                { value: "iphone", label: "iPhone" },
-                { value: "android", label: "Android" },
-              ]}
-              onChange={(phone) => update({ phone })}
-            />
-            <Segmented
-              label="Notification color"
-              value={form.theme}
-              options={[
-                { value: "light", label: "Light" },
-                { value: "dark", label: "Dark" },
-              ]}
-              onChange={(theme) => update({ theme })}
-            />
-            <Segmented
-              label="Date language"
-              value={form.language}
-              options={[
-                { value: "en", label: "English" },
-                { value: "es", label: "Español" },
-              ]}
-              onChange={(language) => update({ language })}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-5">
-            <fieldset>
-              <legend className="mb-2 text-sm font-semibold">Wallpaper</legend>
-              <div className="flex gap-3">
-                {WALLPAPER_IDS.map((id) => {
-                  const { label, sky, hills } = WALLPAPERS[id];
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-label={label}
-                      aria-pressed={form.wallpaper === id}
-                      onClick={() => update({ wallpaper: id })}
-                      className={cn(
-                        "size-10 cursor-pointer rounded-full outline-hidden ring-offset-2 ring-offset-card focus-visible:ring-3 focus-visible:ring-ring",
-                        form.wallpaper === id && "ring-3 ring-foreground",
-                      )}
-                      style={{
-                        background: `linear-gradient(${sky[0]}, ${sky[1]} 40%, ${sky[2]} 62%, ${hills[1]} 63%)`,
-                      }}
-                    />
-                  );
-                })}
-              </div>
-            </fieldset>
-            <div className="flex items-center gap-3">
-              <Switch
-                id="joke-tag"
-                checked={form.jokeTag}
-                onCheckedChange={(jokeTag) => update({ jokeTag })}
+        <section aria-labelledby="examples" className="mt-14">
+          <h2 id="examples" className="text-xl font-semibold">
+            {copy.examples}
+          </h2>
+          <div className="mt-4 grid items-start gap-4 sm:grid-cols-2">
+            {EXAMPLES.map((example) => (
+              <ExampleCard
+                key={example.brandId}
+                example={example}
+                date={today}
+                language={language}
+                onUse={applyExample}
               />
-              <Label htmlFor="joke-tag" className="font-semibold">
-                Add a “Just kidding” tag
-              </Label>
-            </div>
+            ))}
           </div>
         </section>
-      </div>
+      </main>
 
-      <section aria-labelledby="examples" className="mt-16 sm:mt-24">
-        <h2 id="examples" className="font-display text-3xl text-balance sm:text-4xl">
-          Steal one of these
-        </h2>
-        <p className="mt-2 text-base">Pick one and it lands in the editor, ready to tweak.</p>
-        <div className="mt-7 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {EXAMPLES.map((example, index) => (
-            <ExampleCard
-              key={example.brandId}
-              example={example}
-              date={today}
-              wallpaper={WALLPAPER_IDS[index % WALLPAPER_IDS.length] ?? "dusk"}
-              onUse={applyExample}
-            />
-          ))}
-        </div>
-      </section>
-    </>
+      <footer className="mt-14 text-sm text-muted-foreground">{copy.disclaimer}</footer>
+    </div>
   );
 }

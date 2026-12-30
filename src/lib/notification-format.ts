@@ -15,19 +15,9 @@ function format(value: Date, language: Language, options: Intl.DateTimeFormatOpt
 }
 
 /** Time on a notification: 9:41 PM in English, 21:41 in Spanish. */
-export function shortTime(date: string, time: string, language: Language): string {
+function shortTime(date: string, time: string, language: Language): string {
   const value = toDate(date, time);
   return value ? format(value, language, { hour: "numeric", minute: "2-digit" }) : "";
-}
-
-/** The big lock-screen clock, which never shows AM or PM. */
-export function clockTime(date: string, time: string, language: Language): string {
-  return shortTime(date, time, language).replace(/\s?[AP]M$/, "");
-}
-
-export function longDate(date: string, time: string, language: Language): string {
-  const value = toDate(date, time);
-  return value ? format(value, language, { weekday: "long", month: "long", day: "numeric" }) : "";
 }
 
 export function shortDateTime(date: string, time: string, language: Language): string {

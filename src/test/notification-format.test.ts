@@ -2,16 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { BRANDS } from "@/lib/brands";
 import { EXAMPLES } from "@/lib/examples";
-import { clockTime, longDate, shortTime, wrapText } from "@/lib/notification-format";
+import { shortDateTime, wrapText } from "@/lib/notification-format";
 
 const width = (value: string) => value.length;
 
 describe("notification text", () => {
-  it("shows the chosen date and time without shifting time zones", () => {
-    expect(longDate("2026-12-30", "23:50", "en")).toBe("Wednesday, December 30");
-    expect(shortTime("2026-12-30", "23:50", "en")).toBe("11:50 PM");
-    expect(clockTime("2026-12-30", "23:50", "en")).toBe("11:50");
-    expect(clockTime("2026-12-30", "23:50", "es")).toBe("23:50");
+  it("shows the chosen date and time in each language without shifting time zones", () => {
+    expect(shortDateTime("2026-12-30", "23:50", "en")).toBe("Dec 30, 11:50 PM");
+    expect(shortDateTime("2026-12-30", "23:50", "es")).toBe("30 dic, 23:50");
   });
 
   it("keeps the whole message when it fits and trims it when it does not", () => {
