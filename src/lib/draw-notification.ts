@@ -89,11 +89,13 @@ export async function renderNotification(spec: NotificationSpec, scale = 3): Pro
   canvas.width = WIDTH * scale;
   canvas.height = height * scale;
   ctx.scale(scale, scale);
-  // No background fill: the PNG stays transparent outside the rounded card.
-  ctx.fillStyle = "#f0f0f2";
+  // Clip every layer, not just the fill: nothing may escape the rounded outline.
+  // The untouched canvas outside this path stays fully transparent in the PNG.
   ctx.beginPath();
   ctx.roundRect(0, 0, WIDTH, height, 24);
-  ctx.fill();
+  ctx.clip();
+  ctx.fillStyle = "#f0f0f2";
+  ctx.fillRect(0, 0, WIDTH, height);
   drawLogo(ctx, spec.logo, PADDING, (height - LOGO_SIZE) / 2);
 
   ctx.textBaseline = "middle";
