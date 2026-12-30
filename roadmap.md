@@ -8,3 +8,4 @@
 - [x] Replace the "Steal one of these" heading
 - [x] Make notification cards compact without changing their shared size
 - [x] Remove the white background from copied and saved PNGs
+- [x] Make the Tinder example fill both message lines

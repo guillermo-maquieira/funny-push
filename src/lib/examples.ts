@@ -136,8 +136,14 @@ export const EXAMPLES: Example[] = [
     brandId: "tinder",
     time: "18:04",
     text: {
-      en: { title: "It's a match!", message: "It's your cousin. Again." },
-      es: { title: "¡Es un match!", message: "Es tu primo. Otra vez." },
+      en: {
+        title: "It's a match!",
+        message: "It's your cousin. He swiped right by accident, again.",
+      },
+      es: {
+        title: "¡Es un match!",
+        message: "Es tu primo. Se deslizó a la derecha sin querer, otra vez.",
+      },
     },
   },
   {
