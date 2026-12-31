@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Funny Push Notification
+
+Create a push notification service so funny messages can be created to prank my friends. I would have to choose a company logo, name, date, time and message so I can copy that image and paste it to them, again, just for fun not real at all. Include some examples using known companies such as Netflix, Uber, Cabify or even Vodafone.
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://funny-push.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/deead9ed-6555-49ee-9fbf-e7f5439730d1).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
